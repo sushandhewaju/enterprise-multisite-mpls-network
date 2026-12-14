@@ -1,65 +1,90 @@
 # Enterprise Multi-Site MPLS L3VPN Network
 
-A network engineering lab: one Head Office and two branches connected across a service provider MPLS Layer 3 VPN, with VLAN segmentation, inter-VLAN routing, ACLs and central DHCP/DNS.
+## Introduction
+A network engineering lab connecting a Head Office and two branches across a service provider MPLS Layer 3 VPN.
 
+| Verification | Status |
+|---|---|
+| Static and ACL checks | 65/65 pass |
+| OSPF, LDP, VPNv4, VRF, end-to-end pings | Pass on **FRRouting** ([evidence](docs/lab-evidence.md)) |
+| Cisco IOS configs, switching, ACLs, DHCP on devices | **Not yet tested** |
+
+## Objectives
+- Deliver private site-to-site connectivity with MPLS L3VPN
+- Segment staff, IT, camera, server and management traffic
+- Provide central DHCP and DNS
+- Document verification and troubleshooting
+
+## Business scenario
+A fictional organisation with central services at Head Office and two branches buys an L3VPN. The provider core carries the traffic without knowing customer routes.
+
+## Network architecture
+Customer sites (CE routers and switches) attach to provider edge routers PE1 and PE2, joined through core router P1 (AS 65000). More in [design](docs/design.md).
+
+## Topology diagram
 ![Topology](diagrams/topology.svg)
 
-## Project status
+Editable: [draw.io](diagrams/topology.drawio) · [Mermaid](diagrams/topology.mmd)
 
-| Item | Status |
+## Technology stack
+Cisco IOS syntax, 802.1Q, Rapid PVST+, OSPF, LDP, MP-BGP VPNv4, VRF, eBGP, ACLs, SSH, dnsmasq, Python, FRRouting, QEMU.
+
+## Device inventory
+| Role | Devices |
 |---|---|
-| Device configurations (10) and dnsmasq config | Written |
-| Static consistency and ACL checks | **65/65 pass** (`scripts/validate.py`) |
-| Provider core OSPF and VPNv4 session | **Tested on FRRouting**, not Cisco ([results](validation/frr-core-test/results.txt)) |
-| MPLS LDP, label forwarding, VRF, end-to-end traffic | **Not tested** |
-| Cisco IOS deployment in GNS3/EVE-NG | **Not yet done** |
+| Provider | PE1, P1, PE2 |
+| Customer edge | CE-HO, CE-BR1, CE-BR2 |
+| Switches | CORE-SW1 (L3), ACCESS-SW1, ACCESS-SW2, ACCESS-SW3 |
+| Endpoints | SERVER1, PC-HO-IT, PC-HO-USER, CCTV-HO, PC-BR1, BR1-SERVER, PC-BR2, BR2-SERVER |
 
-See the [validation report](validation/validation-report.md).
-
-## Objectives and business scenario
-A fictional organisation needs private connectivity between its Head Office and two branches, central services at Head Office, and separation between staff, IT, cameras, servers and management. The provider must carry this without its core router knowing any customer route.
-
-## Architecture
-- **Customer:** CE-HO, CE-BR1, CE-BR2, CORE-SW1 (L3), ACCESS-SW1/2/3 (L2)
-- **Provider (AS 65000):** PE1, P1, PE2
-- **Endpoints:** SERVER1, PC-HO-IT, PC-HO-USER, CCTV-HO, PC-BR1, BR1-SERVER, PC-BR2, BR2-SERVER
-
-## Technology
-802.1Q, Rapid PVST+, SVIs, extended ACLs, port security, SSH, OSPF area 0, LDP, MP-BGP VPNv4, VRF, RD/RT, eBGP (PE-CE), DHCP relay, DNS.
-
-## Design summary
-| Area | Decision |
+## IP addressing summary
+| Scope | Range |
 |---|---|
-| VLANs | 10 Management, 20 IT, 30 Users, 40 CCTV, 50 Servers, 999 unused native |
-| Addressing | Site = third octet: HO `.10-.50`, BR1 `.1xx`, BR2 `.2xx`. Provider uses 10.0.0.0/8 |
-| OSPF | Process 100, area 0, point-to-point core links, passive by default |
-| MPLS | LDP with Loopback0 router IDs, core links only |
-| VPN | VRF `ENTERPRISE-CUSTOMER`, RT 65000:100, RD 65000:101 (PE1) and 65000:201 (PE2) |
-| PE-CE | eBGP with a unique AS per site, inbound and outbound prefix filters |
-| Security | Inbound ACLs, VTY restrictions, SSH only, port security, unused ports shut |
+| Head Office | 192.168.10-50.0/24 |
+| Branch 1 | 192.168.110, 130, 150.0/24 |
+| Branch 2 | 192.168.210, 230, 250.0/24 |
+| Provider core / PE-CE | 10.0.0.x/31, 10.1.0.x/31 |
+| Loopbacks | 10.255.0.x (provider), 10.255.1.x (CE) |
 
-Details: [design](docs/design.md) · [addressing](docs/addressing.md)
+[Full tables](docs/addressing.md)
 
-## Repository layout
+## VLAN design
+| ID | Name | Use |
+|---|---|---|
+| 10 | MANAGEMENT | Device management |
+| 20 | IT | Administrators |
+| 30 | USERS | Staff |
+| 40 | CCTV | Cameras |
+| 50 | SERVERS | Services |
+| 999 | NATIVE_UNUSED | Native and parked ports |
+
+## OSPF design
+Process 100, single area 0, Loopback0 router IDs, point-to-point core links, passive by default.
+
+## MPLS design
+LDP on core links only, Loopback0 router IDs, penultimate hop popping at P1.
+
+## MP-BGP and VRF design
+iBGP VPNv4 between PE loopbacks. VRF `ENTERPRISE-CUSTOMER`, RT 65000:100, RD 65000:101 and 65000:201. eBGP to CEs: AS 65101, 65102, 65103.
+
+## Security design
+Inbound ACLs per VLAN, SSH only with VTY source limits, port security, BPDU guard, unused ports shut, PE prefix filters. [Policy and hardening advice](docs/design.md).
+
+## Configuration structure
 ```
-configs/       router, switch and server configurations
-diagrams/      Mermaid, draw.io, SVG, PNG
-docs/          design, addressing, implementation, commands, verification, troubleshooting, interview
-scripts/       validate.py, diagram.py
-validation/    report, static results, FRR core test
-screenshots/   evidence checklist
+configs/{provider,head-office,branch1,branch2,server}
+diagrams/  docs/  scripts/  validation/  screenshots/
 ```
 
-## Build the lab
-1. Follow the [GNS3 / EVE-NG guide](docs/implementation-guide.md).
-2. Replace `<ENABLE-SECRET>` and `<ADMIN-SECRET>` before pasting configs. Do not commit real secrets.
-3. Work through [verification](docs/verification.md).
+## Lab implementation
+Follow the [GNS3 / EVE-NG guide](docs/implementation-guide.md). Replace secret placeholders and never commit real ones. [Commands explained](docs/commands-explained.md).
 
 ```bash
 python3 scripts/validate.py
+sudo validation/frr-l3vpn-test/build-and-run.sh   # Ubuntu 24.04
 ```
 
-## Key verification commands
+## Verification commands
 ```
 show ip ospf neighbor
 show mpls ldp neighbor
@@ -67,21 +92,25 @@ show mpls forwarding-table
 show bgp vpnv4 unicast all summary
 show ip route vrf ENTERPRISE-CUSTOMER
 ```
+[Full guide](docs/verification.md)
 
-## Troubleshooting
-Twelve scenarios in [docs/troubleshooting.md](docs/troubleshooting.md), for example: LDP down, VPNv4 routes missing, wrong route target, VLAN missing from a trunk, ACL blocking valid traffic.
+## Troubleshooting examples
+| Symptom | First check |
+|---|---|
+| LDP down, OSPF up | `show mpls interfaces` |
+| VPN routes not in VRF | Route-target import |
+| VLAN lost its gateway | `show interfaces trunk` |
+
+[Twelve scenarios](docs/troubleshooting.md) · [Interview preparation](docs/interview-preparation.md)
 
 ## Screenshots
-None yet. Only captures from a real running lab will be added; see the [checklist](screenshots/README.md).
+No Cisco screenshots yet. [Real FRRouting output](docs/lab-evidence.md) · [capture checklist](screenshots/README.md)
 
 ## Limitations
-- Single P router and single links: no redundancy.
-- One customer VRF, so isolation between two customers is designed for but not demonstrated.
-- ACLs are stateless; a firewall would be used in production.
-- No internet access, QoS, AAA or CoPP configuration.
+No redundancy, one customer VRF, stateless ACLs, no internet access, QoS, AAA or CoPP. Cisco configurations are untested.
 
 ## Future improvements
-Second VRF with overlapping addresses · redundant P/PE with BFD · dual-homed CE · TACACS+ · CoPP · QoS · Ansible deployment and checks.
+Second VRF with overlapping addresses, redundant core with BFD, dual-homed CE, TACACS+, CoPP, QoS, Ansible.
 
 ## Learning outcomes
-Designing L3VPN end to end, separating underlay from overlay, controlling routes with RT and prefix filters, writing stateless ACLs that allow return traffic, and fault-finding layer by layer.
+Separating underlay from overlay, controlling VPN routes, writing ACLs that allow return traffic, and fault-finding layer by layer.

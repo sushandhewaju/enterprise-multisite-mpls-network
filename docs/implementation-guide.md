@@ -32,14 +32,32 @@ Check a router image first: `mpls ip`, `vrf definition X`, and `address-family v
 | CE-BR2 | Gi0/1 | ACCESS-SW3 | Gi0/0 |
 | ACCESS-SW3 | Gi0/1, 0/2 | PC-BR2, BR2-SERVER | eth0 |
 
-## Set up
-**GNS3:** install the GNS3 VM, add the appliances under *File > Import appliance*, create a project, place and cable the nodes.
-**EVE-NG:** copy your images into the correct `/opt/unetlab/addons/qemu/` folders, run `/opt/unetlab/wrappers/unl_wrapper -a fixpermissions`, create the lab and cable it.
+## Platform differences
+| | Classic IOS | IOSv | IOSvL2 | CSR1000v (IOS XE) |
+|---|---|---|---|---|
+| Role here | Router, if features present | Router | Switch | Router |
+| Interfaces | Fa/Gi, slot varies | Gi0/0... | Gi0/0-3, Gi1/0-3 | Gi1, Gi2... |
+| `vrf definition` | 15.x and later | Yes | Not needed | Yes |
+| MPLS / VPNv4 | Image dependent | Confirm on release | Do not rely on it | Yes, may need licence level |
+
+For CSR1000v, rename Gi0/0 to Gi1, Gi0/1 to Gi2 and Gi0/2 to Gi3.
+
+## GNS3
+1. Install GNS3 and the GNS3 VM at matching versions.
+2. *File > Import appliance* for IOSv and IOSvL2, supplying your licensed disk images.
+3. Set RAM as above and adapters to at least 4 (8 for IOSvL2).
+4. Create the project, place the nodes, cable them from the table above.
+5. Add VPCS nodes and one Linux node for SERVER1.
+
+## EVE-NG
+1. Create one folder per image in `/opt/unetlab/addons/qemu/`, for example `vios-<version>/virtioa.qcow2` and `viosl2-<version>/virtioa.qcow2`.
+2. Run `/opt/unetlab/wrappers/unl_wrapper -a fixpermissions`.
+3. Create a lab, add nodes, cable them from the table, start them.
 
 ## Load configurations
 1. Boot a node and answer `no` to the setup dialog.
-2. Replace the secret placeholders in a private copy.
-3. `enable`, `configure terminal`, paste the file.
+2. Replace `<ENABLE-SECRET>` and `<ADMIN-SECRET>` in a private copy.
+3. `enable`, `configure terminal`, paste the file in blocks and watch for errors.
 4. `crypto key generate rsa modulus 2048`
 5. `copy running-config startup-config`
 

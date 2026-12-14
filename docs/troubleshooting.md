@@ -9,7 +9,12 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show ip ospf neighbor`, `show ip ospf interface`, `show ip interface brief`, `debug ip ospf adj`
 
-**Resolution:** Check link up/up; ping the far /31 address; confirm area 0 and `no passive-interface`; match MTU and timers.
+**Resolution:**
+
+1. Check link up/up.
+2. Ping the far /31 address.
+3. Confirm area 0 and `no passive-interface`.
+4. Match MTU and timers.
 
 **Verify:** Neighbour is FULL.
 
@@ -20,7 +25,12 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show mpls interfaces`, `show mpls ldp discovery`, `show mpls ldp neighbor`
 
-**Resolution:** Add `mpls ip` on both ends; ping peer loopback from Loopback0; advertise the loopback; remove the filter.
+**Resolution:**
+
+1. Add `mpls ip` on both ends.
+2. Ping peer loopback from Loopback0.
+3. Advertise the loopback.
+4. Remove the filter.
 
 **Verify:** State Oper.
 
@@ -31,7 +41,10 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show ip route 10.255.0.3`, `traceroute 10.255.0.3 source Loopback0`
 
-**Resolution:** Find the last hop that replies; fix that router's adjacency or OSPF on Loopback0.
+**Resolution:**
+
+1. Find the last hop that replies.
+2. Fix that router's adjacency or OSPF on Loopback0.
 
 **Verify:** `ping 10.255.0.3 source Loopback0` succeeds.
 
@@ -42,7 +55,12 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show bgp vpnv4 unicast all summary`, `show ip bgp neighbors 10.255.0.3`
 
-**Resolution:** Test loopback reachability; correct remote-as; add `update-source Loopback0`; activate under vpnv4.
+**Resolution:**
+
+1. Test loopback reachability.
+2. Correct remote-as.
+3. Add `update-source Loopback0`.
+4. Activate under vpnv4.
 
 **Verify:** PfxRcd shows a number.
 
@@ -53,7 +71,12 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show ip bgp vpnv4 vrf ENTERPRISE-CUSTOMER summary`, `show bgp vpnv4 unicast all`, `show ip prefix-list`
 
-**Resolution:** Confirm PE learns CE routes; check `send-community extended`; compare filter with CE networks; `clear ip bgp * soft`.
+**Resolution:**
+
+1. Confirm PE learns CE routes.
+2. Check `send-community extended`.
+3. Compare filter with CE networks.
+4. `clear ip bgp * soft`.
 
 **Verify:** Routes listed under the remote RD.
 
@@ -64,7 +87,10 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show vrf detail ENTERPRISE-CUSTOMER`, `show bgp vpnv4 unicast all 192.168.130.0`
 
-**Resolution:** Read the route's RT; set `route-target import 65000:100`.
+**Resolution:**
+
+1. Read the route's RT.
+2. Set `route-target import 65000:100`.
 
 **Verify:** Route appears in the VRF table.
 
@@ -75,7 +101,9 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `traceroute from PC`, `show ip route on CE-BR1`, `show ip route vrf on PE2 and PE1`, `show access-lists`
 
-**Resolution:** Test gateway, then CE to 192.168.50.1, then check routes in both directions.
+**Resolution:**
+
+1. Test gateway, then CE to 192.168.50.1, then check routes in both directions.
 
 **Verify:** Ping 192.168.50.10 succeeds.
 
@@ -86,7 +114,11 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show ip route`, `show ip interface brief`, `show access-lists`
 
-**Resolution:** Enable ip routing; ensure the VLAN exists with an active port; check ACL policy intends to allow it.
+**Resolution:**
+
+1. Enable ip routing.
+2. Ensure the VLAN exists with an active port.
+3. Check ACL policy intends to allow it.
 
 **Verify:** Allowed pairs ping.
 
@@ -97,7 +129,9 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show interfaces trunk`, `show vlan brief`
 
-**Resolution:** `switchport trunk allowed vlan add <id>` on both ends (omitting `add` replaces the list).
+**Resolution:**
+
+1. `switchport trunk allowed vlan add <id>` on both ends (omitting `add` replaces the list).
 
 **Verify:** VLAN shows as forwarding.
 
@@ -108,7 +142,10 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show access-lists`, `show ip interface Vlan30`
 
-**Resolution:** Find the deny hit in logs; insert a specific permit with a sequence number above the deny.
+**Resolution:**
+
+1. Find the deny hit in logs.
+2. Insert a specific permit with a sequence number above the deny.
 
 **Verify:** Service works, other denies remain.
 
@@ -119,7 +156,11 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `debug ip dhcp server packet`, `on SERVER1 journalctl -u dnsmasq`, `show ip interface Vlan30`
 
-**Resolution:** Check relay; confirm SERVER1 reachable from the gateway address; check the scope.
+**Resolution:**
+
+1. Check relay.
+2. Confirm SERVER1 reachable from the gateway address.
+3. Check the scope.
 
 **Verify:** Client leases from .100-.200.
 
@@ -130,6 +171,10 @@ These are designed fault scenarios, not incidents from a live deployment. To pra
 
 **Diagnostics:** `show interfaces status err-disabled`, `show port-security interface Gi0/1`
 
-**Resolution:** Remove the switch or extra device; `clear port-security sticky`; `shutdown` then `no shutdown`.
+**Resolution:**
+
+1. Remove the switch or extra device.
+2. `clear port-security sticky`.
+3. `shutdown` then `no shutdown`.
 
 **Verify:** Port connected, violations stop.

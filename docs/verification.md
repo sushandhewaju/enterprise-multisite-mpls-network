@@ -57,6 +57,50 @@ PE1# show ip cef vrf ENTERPRISE-CUSTOMER 192.168.130.0
 ```
 17 = transport label, 22 = VPN label.
 
+```
+PE1# show ip ospf neighbor
+Neighbor ID   Pri  State    Dead Time  Address    Interface
+10.255.0.2      0  FULL/ -  00:00:35   10.0.0.1   GigabitEthernet0/0
+```
+Neighbor ID = router ID. FULL/- = databases synchronised, no DR on point-to-point. Dead Time resets with each hello.
+
+```
+P1# show mpls interfaces
+Interface            IP         Tunnel  BGP  Static  Operational
+GigabitEthernet0/0   Yes (ldp)  No      No   No      Yes
+GigabitEthernet0/1   Yes (ldp)  No      No   No      Yes
+```
+IP = labelling enabled and by which protocol. Operational = able to forward labelled packets.
+
+```
+PE1# show mpls ldp bindings 10.255.0.3 32
+  lib entry: 10.255.0.3/32, rev 10
+        local binding:  label: 18
+        remote binding: lsr: 10.255.0.2:0, label: 17
+```
+Local = label PE1 offers. Remote = label PE1 uses when sending via that neighbour.
+
+```
+PE1# show bgp vpnv4 unicast all summary
+Neighbor     V    AS  MsgRcvd MsgSent TblVer InQ OutQ Up/Down  State/PfxRcd
+10.255.0.3   4 65000       21      19      9   0    0 00:12:04        10
+```
+A number in State/PfxRcd means established. A word such as Idle or Active means it is not.
+
+```
+PE1# show ip route vrf ENTERPRISE-CUSTOMER
+B     192.168.130.0/24 [200/0] via 10.255.0.3, 00:10:11
+B     192.168.10.0/24 [20/0] via 10.1.0.1, 00:11:30
+```
+[200/0] = iBGP from the remote PE. [20/0] = eBGP from the local CE.
+
+## DHCP and DNS tests
+| From | Action | Expected |
+|---|---|---|
+| PC-BR1 | `ip dhcp` | Address 192.168.130.100-200, gateway .1 |
+| Linux client | `dig @192.168.50.10 server1.lab.local` | 192.168.50.10 |
+| SERVER1 | `journalctl -u dnsmasq` | DISCOVER, OFFER, REQUEST, ACK |
+
 ## Connectivity tests
 | # | From | Test | Expected |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 # Screenshot checklist
-No screenshots yet: the lab has not been run on Cisco images. Add only genuine captures and hide any secrets.
+No screenshots yet: the lab has not been run on Cisco images. Real text output from the FRRouting test is in [lab evidence](../docs/lab-evidence.md). Add only genuine captures and hide any secrets.
 
 | File | Device and command |
 |---|---|

@@ -1,6 +1,6 @@
 # Interview preparation
 
-Build and break the lab yourself before presenting it as hands-on work. Until then, call it a design with a partial FRR test.
+Build and break the lab yourself before presenting it as hands-on work. Until then, call it a design validated on FRRouting, not on Cisco.
 
 ## 30 technical questions
 
@@ -128,6 +128,15 @@ Check the VTY ACL source, RSA keys, `transport input ssh` and the switch default
 
 Scenarios 4-5 cover OSPF, 2 and 6 MPLS, 7-8 BGP, 9-10 VLAN and switching. Full steps: [troubleshooting.md](troubleshooting.md).
 
+## Troubleshooting examples
+**OSPF:** `show ip ospf neighbor` is empty on P1. `show ip ospf interface Gi0/0` shows it is passive. Fix: `router ospf 100`, `no passive-interface Gi0/0`. Verify FULL.
+
+**MPLS:** OSPF is FULL but `show mpls ldp neighbor` lacks PE2. `show mpls interfaces` lacks Gi0/1 on P1. Fix: `mpls ip` on that interface. Verify state Oper.
+
+**BGP/VPN:** VPNv4 is up but Branch 1 is missing from PE1's VRF. `show bgp vpnv4 unicast all 192.168.130.0` shows RT 65000:100; `show vrf detail` shows a different import. Fix: `route-target import 65000:100`. This fault was reproduced in the FRR lab ([evidence](lab-evidence.md)).
+
+**VLAN:** HO users lose their gateway. `show interfaces trunk` omits VLAN 30. Fix: `switchport trunk allowed vlan add 30` on both ends. Verify with ping.
+
 ## Packet journey: HO user to Branch 1 PC
 1. PC-HO-USER (192.168.30.x) sends to 192.168.130.x via its gateway after ARP.
 2. ACCESS-SW1 tags the frame VLAN 30 on the trunk.
@@ -142,6 +151,6 @@ Scenarios 4-5 cover OSPF, 2 and 6 MPLS, 7-8 BGP, 9-10 VLAN and switching. Full s
 The IP addresses do not change end to end; MAC addresses change at each routed hop and TTL decreases.
 
 ## How to present it
-> "I designed a three-site network over an MPLS L3VPN. The provider runs OSPF and LDP, PE routers exchange customer routes with MP-BGP VPNv4 inside a VRF, and each site peers with eBGP. At Head Office I segmented five VLANs with ACLs. I wrote a script that checks addressing, peering, route targets and ACL behaviour, and tested the provider OSPF and VPNv4 session on FRRouting."
+> "I designed a three-site network over an MPLS L3VPN. The provider runs OSPF and LDP, PE routers exchange customer routes with MP-BGP VPNv4 inside a VRF, and each site peers with eBGP. At Head Office I segmented five VLANs with ACLs. I wrote a script that checks addressing, peering, route targets and ACL behaviour, and ran the routed design on FRRouting with MPLS, where I could see the two-label stack in the core."
 
-After you run it on Cisco images, add what you verified and one fault you personally diagnosed.
+Only use the last sentence once you have run the test yourself and read the captures. After you run it on Cisco images, add what you verified and one fault you personally diagnosed.

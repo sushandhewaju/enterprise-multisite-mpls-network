@@ -1,19 +1,22 @@
 # Validation report (14 December 2026)
 
 ## Automatically validated
-`python3 scripts/validate.py`: 65/65 passed ([output](static-results.txt)). Covers unique addresses and subnets, link pairs, router IDs, OSPF and MPLS placement, BGP peers, route targets, CE filters, trunk and gateway consistency, and 12 ACL flows in a simplified first-match model.
-`dnsmasq --test`: syntax OK. draw.io file parses as XML.
+`python3 scripts/validate.py`: 65/65 passed ([output](static-results.txt)). Addresses, subnets, router IDs, OSPF and MPLS placement, BGP peers, route targets, CE filters, trunks, gateways and 12 ACL flows (simplified first-match model). `dnsmasq --test` passed.
 
 ## Tested in emulation (FRRouting, not Cisco)
-[frr-core-test](frr-core-test/results.txt), three Linux network namespaces using the provider IP plan:
-- OSPF adjacencies FULL and loopback routes installed
-- PE1 to PE2 loopback ping, 4/4
-- MP-BGP VPNv4 session established (0 prefixes, as no VRFs exist in this test)
+[frr-l3vpn-test](frr-l3vpn-test/results.txt):
+- OSPF FULL, LDP OPERATIONAL, penultimate hop popping
+- MP-BGP VPNv4, VRF import/export, eBGP PE-CE for all three sites
+- Pings between HO and both branches, and branch to branch
+- Two-label stack captured on P1
+- Route-target fault reproduced and fixed
 
-The test uses its own FRR configuration, so it checks the design, not the IOS files.
+The test has its own FRR configuration with one user subnet per site. It omits prefix filters, VLANs and ACLs, and checks the design rather than the IOS files.
+
+[frr-core-test](frr-core-test/results.txt) is an earlier, lighter provider-only test.
 
 ## Manually reviewed
-IOS syntax, ACL order, design documents and diagram.
+IOS syntax, ACL order, documents and diagrams. The Mermaid file was not render-checked (no headless browser); SVG and PNG were.
 
 ## Not tested
-No Cisco images or MPLS/VRF kernel support were available: IOS acceptance of the configs, LDP, label forwarding, VRF route exchange, eBGP PE-CE, switching, DHCP relay, SSH, port security and end-to-end traffic.
+No Cisco images were available: IOS acceptance of the configs, VLANs, trunks, spanning tree, inter-VLAN routing, ACLs on a device, DHCP relay, DNS resolution by clients, SSH, port security.

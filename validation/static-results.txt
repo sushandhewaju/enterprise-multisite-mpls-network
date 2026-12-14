@@ -1,0 +1,67 @@
+PASS 10 device configurations present
+PASS all interface IP addresses are unique
+PASS no partially or fully overlapping subnets
+PASS link PE1 <-> P1 shares one /31
+PASS link P1 <-> PE2 shares one /31
+PASS link PE1 <-> CE-HO shares one /31
+PASS link PE2 <-> CE-BR1 shares one /31
+PASS link PE2 <-> CE-BR2 shares one /31
+PASS link CE-HO <-> CORE-SW1 shares one /31
+PASS PE1 OSPF router ID equals Loopback0
+PASS PE1 LDP router ID is Loopback0
+PASS PE1 Loopback0: MPLS enabled only if core facing
+PASS PE1 GigabitEthernet0/0: MPLS enabled only if core facing
+PASS PE1 GigabitEthernet0/0: OSPF area 0, not passive
+PASS PE1 GigabitEthernet0/1: MPLS enabled only if core facing
+PASS P1 OSPF router ID equals Loopback0
+PASS P1 LDP router ID is Loopback0
+PASS P1 Loopback0: MPLS enabled only if core facing
+PASS P1 GigabitEthernet0/0: MPLS enabled only if core facing
+PASS P1 GigabitEthernet0/0: OSPF area 0, not passive
+PASS P1 GigabitEthernet0/1: MPLS enabled only if core facing
+PASS P1 GigabitEthernet0/1: OSPF area 0, not passive
+PASS PE2 OSPF router ID equals Loopback0
+PASS PE2 LDP router ID is Loopback0
+PASS PE2 Loopback0: MPLS enabled only if core facing
+PASS PE2 GigabitEthernet0/0: MPLS enabled only if core facing
+PASS PE2 GigabitEthernet0/0: OSPF area 0, not passive
+PASS PE2 GigabitEthernet0/1: MPLS enabled only if core facing
+PASS PE2 GigabitEthernet0/2: MPLS enabled only if core facing
+PASS PE1 iBGP to PE2 loopback, AS 65000
+PASS PE1 VPNv4 active with extended communities
+PASS PE2 iBGP to PE1 loopback, AS 65000
+PASS PE2 VPNv4 active with extended communities
+PASS route targets match both ways
+PASS each PE has its own RD
+PASS CE-HO <-> PE1 eBGP addresses and AS numbers match
+PASS PE1 GigabitEthernet0/1 is in the customer VRF
+PASS CE-HO advertised prefixes equal the PE1 inbound filter
+PASS CE-BR1 <-> PE2 eBGP addresses and AS numbers match
+PASS PE2 GigabitEthernet0/1 is in the customer VRF
+PASS CE-BR1 advertised prefixes equal the PE2 inbound filter
+PASS CE-BR2 <-> PE2 eBGP addresses and AS numbers match
+PASS PE2 GigabitEthernet0/2 is in the customer VRF
+PASS CE-BR2 advertised prefixes equal the PE2 inbound filter
+PASS HO trunk allowed lists match on both ends
+PASS HO access VLANs are carried on the trunk
+PASS ACCESS-SW2 trunk matches CE-BR1 subinterfaces
+PASS ACCESS-SW2 access VLANs have a gateway
+PASS ACCESS-SW2 default gateway is valid
+PASS ACCESS-SW3 trunk matches CE-BR2 subinterfaces
+PASS ACCESS-SW3 access VLANs have a gateway
+PASS ACCESS-SW3 default gateway is valid
+PASS core default route points to CE-HO
+PASS ACL USERS-IN: user DNS to SERVER1 is permitted
+PASS ACL USERS-IN: user ping to Branch 1 PC is permitted
+PASS ACL USERS-IN: user ping to Branch 2 PC is permitted
+PASS ACL USERS-IN: user SSH to management is denied
+PASS ACL USERS-IN: user to IT workstation is denied
+PASS ACL CCTV-IN: camera to recorder is permitted
+PASS ACL CCTV-IN: camera opens session to IT is denied
+PASS ACL CCTV-IN: camera reply to IT session is permitted
+PASS ACL FROM-WAN-IN: branch user to HO management is denied
+PASS ACL FROM-WAN-IN: branch user to SERVER1 is permitted
+PASS ACL BRANCH-USERS-IN: Branch 1 user to HO management is denied
+PASS ACL BRANCH-USERS-IN: Branch 1 to Branch 2 is permitted
+
+65/65 checks passed

@@ -1,0 +1,45 @@
+flowchart TB
+  subgraph SP["MPLS Service Provider (AS 65000)"]
+    direction LR
+    PE1["PE1<br/>Lo0 10.255.0.1<br/>VRF ENTERPRISE-CUSTOMER<br/>RD 65000:101"]
+    P1["P1<br/>Lo0 10.255.0.2<br/>LDP/OSPF only, no VRF"]
+    PE2["PE2<br/>Lo0 10.255.0.3<br/>VRF ENTERPRISE-CUSTOMER<br/>RD 65000:201"]
+  end
+  subgraph HO["Head Office"]
+    CE-HO["CE-HO<br/>AS 65101<br/>Lo0 10.255.1.1"]
+    CORE-SW1["CORE-SW1 (L3)<br/>V10 .10.1  V20 .20.1<br/>V30 .30.1  V40 .40.1<br/>V50 .50.1 (192.168.x.x)"]
+    ACCESS-SW1["ACCESS-SW1 (L2)<br/>Mgmt 192.168.10.2"]
+    SERVER1["SERVER1<br/>VLAN 50 192.168.50.10<br/>DHCP / DNS"]
+    PC-HO-IT["PC-HO-IT<br/>VLAN 20 DHCP"]
+    PC-HO-USER["PC-HO-USER<br/>VLAN 30 DHCP"]
+    CCTV-HO["CCTV-HO<br/>VLAN 40 DHCP"]
+  end
+  subgraph B1["Branch Office 1"]
+    CE-BR1["CE-BR1<br/>AS 65102<br/>V10 192.168.110.1<br/>V30 192.168.130.1<br/>V50 192.168.150.1"]
+    ACCESS-SW2["ACCESS-SW2<br/>Mgmt 192.168.110.2"]
+    PC-BR1["PC-BR1<br/>VLAN 30 DHCP"]
+    BR1-SERVER["BR1-SERVER<br/>VLAN 50<br/>192.168.150.10"]
+  end
+  subgraph B2["Branch Office 2"]
+    CE-BR2["CE-BR2<br/>AS 65103<br/>V10 192.168.210.1<br/>V30 192.168.230.1<br/>V50 192.168.250.1"]
+    ACCESS-SW3["ACCESS-SW3<br/>Mgmt 192.168.210.2"]
+    PC-BR2["PC-BR2<br/>VLAN 30 DHCP"]
+    BR2-SERVER["BR2-SERVER<br/>VLAN 50<br/>192.168.250.10"]
+  end
+  PE1 ---|"Gi0/0 .0 - Gi0/0 .1<br/>10.0.0.0/31 OSPF 0 + MPLS"| P1
+  P1 ---|"Gi0/1 .2 - Gi0/0 .3<br/>10.0.0.2/31 OSPF 0 + MPLS"| PE2
+  PE1 ---|"Gi0/1 .0 - Gi0/0 .1<br/>10.1.0.0/31 eBGP"| CE-HO
+  PE2 ---|"Gi0/1 .2 - Gi0/0 .3<br/>10.1.0.2/31 eBGP"| CE-BR1
+  PE2 ---|"Gi0/2 .4 - Gi0/0 .5<br/>10.1.0.4/31 eBGP"| CE-BR2
+  CE-HO ---|"Gi0/1 .0 - Gi0/0 .1<br/>192.168.254.0/31"| CORE-SW1
+  CORE-SW1 ---|"Gi0/1 - Gi0/0<br/>Trunk 10,20,30,40"| ACCESS-SW1
+  CORE-SW1 ---|"Gi0/2 VLAN 50"| SERVER1
+  ACCESS-SW1 ---|"Gi0/1"| PC-HO-IT
+  ACCESS-SW1 ---|"Gi0/2"| PC-HO-USER
+  ACCESS-SW1 ---|"Gi0/3"| CCTV-HO
+  CE-BR1 ---|"Gi0/1 - Gi0/0<br/>Trunk 10,30,50"| ACCESS-SW2
+  ACCESS-SW2 ---|"Gi0/1"| PC-BR1
+  ACCESS-SW2 ---|"Gi0/2"| BR1-SERVER
+  CE-BR2 ---|"Gi0/1 - Gi0/0<br/>Trunk 10,30,50"| ACCESS-SW3
+  ACCESS-SW3 ---|"Gi0/1"| PC-BR2
+  ACCESS-SW3 ---|"Gi0/2"| BR2-SERVER

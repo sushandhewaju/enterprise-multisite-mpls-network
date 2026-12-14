@@ -1,0 +1,19 @@
+# Cisco images and virtual disks must never be committed
+*.bin
+*.image
+*.qcow2
+*.vmdk
+*.iso
+*.img
+# Secrets and local overrides
+.env
+*.key
+*.pem
+*.local.cfg
+# Simulator and editor files
+project-files/
+*.log
+*.pcap
+__pycache__/
+.DS_Store
+*.drawio.bkp

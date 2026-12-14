@@ -1,0 +1,47 @@
+graph net { rankdir=TB; splines=true; nodesep=0.45; ranksep=0.9; bgcolor=white; fontname="DejaVu Sans";
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+subgraph cluster_SP { label="MPLS Service Provider (AS 65000)"; style="rounded,filled"; color="#fff4e5";
+"PE1" [label="PE1\nLo0 10.255.0.1\nVRF ENTERPRISE-CUSTOMER\nRD 65000:101", fillcolor="#1f4e79", fontcolor="#ffffff"];
+"P1" [label="P1\nLo0 10.255.0.2\nLDP/OSPF only, no VRF", fillcolor="#1f4e79", fontcolor="#ffffff"];
+"PE2" [label="PE2\nLo0 10.255.0.3\nVRF ENTERPRISE-CUSTOMER\nRD 65000:201", fillcolor="#1f4e79", fontcolor="#ffffff"];
+{rank=same; "PE1"; "P1"; "PE2";}
+}
+subgraph cluster_HO { label="Head Office"; style="rounded,filled"; color="#eaf2ff";
+"CE-HO" [label="CE-HO\nAS 65101\nLo0 10.255.1.1", fillcolor="#1f4e79", fontcolor="#ffffff"];
+"CORE-SW1" [label="CORE-SW1 (L3)\nV10 .10.1  V20 .20.1\nV30 .30.1  V40 .40.1\nV50 .50.1 (192.168.x.x)", fillcolor="#2e7d5b", fontcolor="#ffffff"];
+"ACCESS-SW1" [label="ACCESS-SW1 (L2)\nMgmt 192.168.10.2", fillcolor="#2e7d5b", fontcolor="#ffffff"];
+"SERVER1" [label="SERVER1\nVLAN 50 192.168.50.10\nDHCP / DNS", fillcolor="#ffffff", fontcolor="#111111"];
+"PC-HO-IT" [label="PC-HO-IT\nVLAN 20 DHCP", fillcolor="#ffffff", fontcolor="#111111"];
+"PC-HO-USER" [label="PC-HO-USER\nVLAN 30 DHCP", fillcolor="#ffffff", fontcolor="#111111"];
+"CCTV-HO" [label="CCTV-HO\nVLAN 40 DHCP", fillcolor="#ffffff", fontcolor="#111111"];
+}
+subgraph cluster_B1 { label="Branch Office 1"; style="rounded,filled"; color="#ecf8ee";
+"CE-BR1" [label="CE-BR1\nAS 65102\nV10 192.168.110.1\nV30 192.168.130.1\nV50 192.168.150.1", fillcolor="#1f4e79", fontcolor="#ffffff"];
+"ACCESS-SW2" [label="ACCESS-SW2\nMgmt 192.168.110.2", fillcolor="#2e7d5b", fontcolor="#ffffff"];
+"PC-BR1" [label="PC-BR1\nVLAN 30 DHCP", fillcolor="#ffffff", fontcolor="#111111"];
+"BR1-SERVER" [label="BR1-SERVER\nVLAN 50\n192.168.150.10", fillcolor="#ffffff", fontcolor="#111111"];
+}
+subgraph cluster_B2 { label="Branch Office 2"; style="rounded,filled"; color="#f5eefc";
+"CE-BR2" [label="CE-BR2\nAS 65103\nV10 192.168.210.1\nV30 192.168.230.1\nV50 192.168.250.1", fillcolor="#1f4e79", fontcolor="#ffffff"];
+"ACCESS-SW3" [label="ACCESS-SW3\nMgmt 192.168.210.2", fillcolor="#2e7d5b", fontcolor="#ffffff"];
+"PC-BR2" [label="PC-BR2\nVLAN 30 DHCP", fillcolor="#ffffff", fontcolor="#111111"];
+"BR2-SERVER" [label="BR2-SERVER\nVLAN 50\n192.168.250.10", fillcolor="#ffffff", fontcolor="#111111"];
+}
+"PE1" -- "P1" [label="Gi0/0 .0 - Gi0/0 .1\n10.0.0.0/31 OSPF 0 + MPLS"];
+"P1" -- "PE2" [label="Gi0/1 .2 - Gi0/0 .3\n10.0.0.2/31 OSPF 0 + MPLS"];
+"PE1" -- "CE-HO" [label="Gi0/1 .0 - Gi0/0 .1\n10.1.0.0/31 eBGP"];
+"PE2" -- "CE-BR1" [label="Gi0/1 .2 - Gi0/0 .3\n10.1.0.2/31 eBGP"];
+"PE2" -- "CE-BR2" [label="Gi0/2 .4 - Gi0/0 .5\n10.1.0.4/31 eBGP"];
+"CE-HO" -- "CORE-SW1" [label="Gi0/1 .0 - Gi0/0 .1\n192.168.254.0/31"];
+"CORE-SW1" -- "ACCESS-SW1" [label="Gi0/1 - Gi0/0\nTrunk 10,20,30,40"];
+"CORE-SW1" -- "SERVER1" [label="Gi0/2 VLAN 50"];
+"ACCESS-SW1" -- "PC-HO-IT" [label="Gi0/1"];
+"ACCESS-SW1" -- "PC-HO-USER" [label="Gi0/2"];
+"ACCESS-SW1" -- "CCTV-HO" [label="Gi0/3"];
+"CE-BR1" -- "ACCESS-SW2" [label="Gi0/1 - Gi0/0\nTrunk 10,30,50"];
+"ACCESS-SW2" -- "PC-BR1" [label="Gi0/1"];
+"ACCESS-SW2" -- "BR1-SERVER" [label="Gi0/2"];
+"CE-BR2" -- "ACCESS-SW3" [label="Gi0/1 - Gi0/0\nTrunk 10,30,50"];
+"ACCESS-SW3" -- "PC-BR2" [label="Gi0/1"];
+"ACCESS-SW3" -- "BR2-SERVER" [label="Gi0/2"];
+}

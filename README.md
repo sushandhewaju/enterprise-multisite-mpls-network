@@ -22,7 +22,7 @@ A fictional organisation with central services at Head Office and two branches b
 Customer sites (CE routers and switches) attach to provider edge routers PE1 and PE2, joined through core router P1 (AS 65000). More in [design](docs/design.md).
 
 ## Topology diagram
-![Topology](diagrams/topology.svg)
+![Topology](diagrams/topology.png)
 
 Editable: [draw.io](diagrams/topology.drawio) · [Mermaid](diagrams/topology.mmd)
 
